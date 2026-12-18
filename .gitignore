@@ -31,3 +31,6 @@ web/dist/
 
 # os junk
 .DS_Store
+
+# dbt run logs (can contain connection strings)
+logs/
