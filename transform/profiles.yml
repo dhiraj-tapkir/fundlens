@@ -1,0 +1,16 @@
+fundlens:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/warehouse.duckdb
+      threads: 4
+      extensions:
+        - ducklake
+        - postgres
+      attach:
+        - path: "ducklake:postgres:{{ env_var('NEON_DATABASE_URL') }}"
+          alias: lake
+          read_only: true
+          options:
+            metadata_schema: fundlens
