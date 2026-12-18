@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw AMFI NAV history loaded by dlt into the DuckLake.
+    database: lake
+    schema: bronze
+    tables:
+      - name: nav_history
+        description: One row per scheme per NAV date, values kept as text from the source.

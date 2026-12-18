@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_nav
+    description: One cleaned row per scheme per NAV date, with plan and option conformed.
+    data_tests:
+      - unique:
+          column_name: "scheme_code || '|' || nav_date"
+    columns:
+      - name: scheme_code
+        data_tests: [not_null]
+      - name: nav_date
+        data_tests: [not_null]
+      - name: nav
+        data_tests: [not_null]
+      - name: plan_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [direct, regular, legacy, other]
+      - name: option_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [growth, idcw, bonus, unknown]

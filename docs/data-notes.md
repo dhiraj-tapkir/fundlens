@@ -55,3 +55,9 @@ Probed on 26 Nov 2026 for 02 to 06 Nov 2026: 5.6 MB for one week.
 - About 1.1 MB of text per business day, so roughly 5 GB for 20 years of raw text.
 - Raw history goes to Parquet in DuckLake; only small gold tables go to Neon (1 GB free).
 - The backfill must be chunked by date range and resumable.
+
+# Staging findings (19 Dec 2026)
+- History report shows each scheme's CURRENT name on all past dates (e.g. "Kotak Flexi Cap Fund" on 2013 rows). Dead schemes keep their last name. Name history (SCD2) cannot come from the history report; it needs daily snapshots going forward.
+- Pre-2013 single-plan schemes have empty Plan and Option: labelled plan_type = legacy.
+- IDCW wordings seen: IDCW, Dividend, Income Distribution..., Payout of Income...; Bonus options also exist.
+- 2013 to 2015 so far: about 68% of rows are legacy/unknown (mostly FMPs and single-plan schemes); direct and regular growth are well populated.
