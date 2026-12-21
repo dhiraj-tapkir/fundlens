@@ -70,3 +70,20 @@ uv run pytest
 - Lake data in free cloud storage plus a daily GitHub Actions refresh
 - Grafana dashboards for pipeline health and market pulse
 - An interactive web app (React, D3, DuckDB-WASM)
+
+## Skill or luck? Quartile persistence
+
+Every Direct growth fund is ranked within its category each calendar year (2014 to 2025, categories with at least 8 funds, 6,630 year-to-year transitions). Rows are this year's quartile, columns next year's (% of row):
+
+| This year | Next Q1 | Q2 | Q3 | Q4 |
+|---|---|---|---|---|
+| **Q1 (top)** | **36.1** | 27.2 | 18.0 | 18.7 |
+| Q2 | 27.9 | 29.5 | 26.9 | 15.8 |
+| Q3 | 19.4 | 27.3 | 30.8 | 22.5 |
+| **Q4 (bottom)** | 21.9 | 18.5 | 23.2 | **36.4** |
+
+- Pure luck would put 25% in every cell. A chi-square test gives **382.1 (9 degrees of freedom)**, far above the 27.88 needed for p < 0.001, so rankings do persist.
+- But **64% of top-quartile funds leave the top quartile the next year**, and nearly 1 in 5 drop to the bottom.
+- Persistence is not proof of manager skill: shared investment style within a category, and persistently high costs at the bottom, can produce the same pattern.
+
+Built with `RANK`, `PERCENT_RANK`, `NTILE(4)` and `LEAD` in `mart_category_ranks` and `mart_rank_persistence`.
