@@ -52,3 +52,21 @@ uv run python -m ingestion.amfi_pipeline --start 2013-01-01 --end 2013-12-31
 uv run --env-file .env dbt build --project-dir transform --profiles-dir transform
 uv run pytest
 ```
+
+## Risk metrics
+
+`mart_rolling_risk` tracks every Direct growth plan daily with SQL window frames:
+
+- **1-year rolling return**, using a `RANGE` frame over the last 365 days, so weekends and holidays are handled correctly.
+- **Annualised volatility**, using a `ROWS` frame over the last 252 trading days (multiplied by the square root of 252).
+- **Drawdown**, using a running maximum from the first NAV.
+
+**Validated against history:** the UTI Nifty 50 Index Fund's worst drawdown comes out as **-38.4% on 23 March 2020**, the exact COVID market bottom. A singular dbt test checks that every drawdown stays between 0 and -100%.
+
+## Roadmap
+
+- Year-by-year cost gap, to show the effect of SEBI's expense ratio reforms
+- Category mapping across SEBI's 2018 recategorisation, then a rank persistence (skill vs luck) study
+- Lake data in free cloud storage plus a daily GitHub Actions refresh
+- Grafana dashboards for pipeline health and market pulse
+- An interactive web app (React, D3, DuckDB-WASM)
