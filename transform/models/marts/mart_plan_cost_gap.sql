@@ -1,7 +1,7 @@
 {{ config(materialized='table') }}
 
 with joined as (
-    select p.amc, p.base_name, p.direct_code, p.regular_code,
+    select p.amc, p.base_name, p.category, p.direct_code, p.regular_code,
            d.nav_date, d.nav as direct_nav, r.nav as regular_nav
     from {{ ref('int_plan_pairs') }} p
     join {{ ref('fct_nav_daily') }} d on d.scheme_code = p.direct_code
@@ -10,7 +10,7 @@ with joined as (
 ),
 
 ends as (
-    select amc, base_name, direct_code, regular_code,
+    select amc, base_name, category, direct_code, regular_code,
         min(nav_date) as first_date,
         max(nav_date) as last_date,
         arg_min(direct_nav, nav_date) as direct_start,
