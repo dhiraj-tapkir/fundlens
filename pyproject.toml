@@ -3,6 +3,7 @@ name = "fundlens"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "boto3>=1.45.5",
     "dbt-core>=1.12.7,<2",
     "dbt-duckdb>=1.11.1",
     "dlt[duckdb,ducklake]>=1.31.0",
