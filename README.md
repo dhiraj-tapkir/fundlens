@@ -66,6 +66,7 @@ uv run pytest
 ## Roadmap
 
 - Year-by-year cost gap, to show the effect of SEBI's expense ratio reforms
+- Category mapping across SEBI's 2018 recategorisation, then persistence split by asset class
 - Lake data in free cloud storage plus a daily GitHub Actions refresh
 - Grafana dashboards for pipeline health and market pulse
 - An interactive web app (React, D3, DuckDB-WASM)
