@@ -10,14 +10,14 @@ FundLens pairs **Direct and Regular growth plans** (93% of Direct growth plans m
 
 | | Annual cost of Regular vs Direct |
 |---|---|
-| Median across all pairs | **RESULT_MEDIAN** |
-| Middle half of pairs | RESULT_IQR |
-| Cheapest category (Liquid) | RESULT_LIQUID |
-| Costliest equity category | RESULT_EQUITY |
+| Median across all pairs | **0.72% a year** |
+| Middle half of pairs | 0.44% to 1.19% |
+| Cheapest category (Liquid) | 0.10% |
+| Costliest equity category | 1.57% (sectoral funds) |
 
-On ₹10 lakh held for 20 years in an equity fund, a gap of about 0.8% a year adds up to roughly ₹13 to 15 lakh.
+At the median gap, ₹10 lakh invested for 20 years at 12% ends about **₹12.9 lakh lower** in the Regular plan. At the 1.5% gap typical of small-cap and sectoral funds, it ends about **₹25 lakh lower**.
 
-_Numbers are placeholders until the full 2013 to 2026 backfill is complete._
+_Based on 31.7 million NAV rows from January 2013 to December 2026, and 1,572 pairs with at least a year of overlapping history._
 
 ## How it works
 
