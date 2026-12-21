@@ -1,12 +1,10 @@
 """Load AMFI NAV history into the bronze layer of the DuckLake with dlt."""
 import argparse
-import os
 from datetime import date, datetime, timedelta
 
 import dlt
-from dlt.destinations.impl.ducklake.configuration import DuckLakeCredentials
+from ingestion.lake import connect
 from dlt.sources.helpers import requests
-from dotenv import load_dotenv
 
 from ingestion.amfi_parser import parse_history
 
@@ -25,7 +23,7 @@ def date_windows(start, end, days=30):
 @dlt.resource(
     name="nav_history",
     primary_key=["scheme_code", "nav_date"],
-    write_disposition={"disposition": "merge", "strategy": "delete-insert"},
+    write_disposition="replace",
 )
 def nav_history(start, end):
     """Download each window from AMFI and yield parsed NAV rows."""
@@ -42,22 +40,28 @@ def _day(text):
     return datetime.strptime(text, "%Y-%m-%d").date()
 
 
+def publish_to_lake():
+    """Append the rows dlt just landed locally to bronze in the lake."""
+    con = connect(read_only=False)
+    con.sql("attach 'data/amfi_landing.duckdb' as lz (read_only)")
+    n = con.sql("select count(*) from lz.landing.nav_history").fetchall()[0][0]
+    con.sql("insert into lake.bronze.nav_history by name select * from lz.landing.nav_history")
+    print(f"appended {n} rows to lake.bronze.nav_history")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Load AMFI NAV history into bronze.")
     parser.add_argument("--start", type=_day, required=True, help="first day, YYYY-MM-DD")
     parser.add_argument("--end", type=_day, default=date.today(), help="last day, YYYY-MM-DD")
     args = parser.parse_args()
 
-    load_dotenv()
-    creds = DuckLakeCredentials(
-        "fundlens", catalog=os.environ["NEON_DATABASE_URL"], storage="data/lake"
-    )
     pipeline = dlt.pipeline(
-        pipeline_name="amfi_nav",
-        destination=dlt.destinations.ducklake(credentials=creds),
-        dataset_name="bronze",
+        pipeline_name="amfi_landing",
+        destination=dlt.destinations.duckdb("data/amfi_landing.duckdb"),
+        dataset_name="landing",
     )
     print(pipeline.run(nav_history(args.start, args.end)))
+    publish_to_lake()
 
 
 if __name__ == "__main__":
