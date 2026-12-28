@@ -22,15 +22,18 @@ _Based on 31.7 million NAV rows from January 2013 to December 2026, and 1,572 pa
 ## How it works
 
 ```
-AMFI NAV history report (text, 30-day windows, 2013 to today)
-   |  dlt pipeline: parse, merge on (scheme_code, nav_date), idempotent reruns
+AMFI NAV history report (text, date windows)
+   |  dlt: parse into a local landing DuckDB, then append to bronze
    v
-BRONZE  DuckLake: Parquet files + catalog in Neon Postgres (snapshots, time travel)
-   |  dbt on DuckDB
+BRONZE  DuckLake: Parquet in Neon Object Storage, catalog in Neon Postgres (append-only)
+   |  dbt on DuckDB, incremental (only new loads are read)
    v
-SILVER  stg_nav: typed, deduplicated, plan and option conformed (tested)
+SILVER  stg_nav (narrow fact, newest load wins) + dim_scheme (one row per scheme)
    v
-GOLD    fct_nav_daily (daily returns, gap flags), int_plan_pairs, mart_plan_cost_gap
+GOLD    fct_nav_daily (split-adjusted NAV) + marts: cost gap, risk, rankings, persistence
+   |  serving schema in Neon Postgres (SELECT-only role)
+   v
+Grafana Cloud dashboards   |   GitHub Actions: weekday refresh with a cached warehouse
 ```
 
 ## Engineering highlights
@@ -42,6 +45,10 @@ GOLD    fct_nav_daily (daily returns, gap flags), int_plan_pairs, mart_plan_cost
 - **Look-ahead bias spotted.** AMFI's history report shows each scheme's current name on past dates; see `docs/data-notes.md`.
 - **Version pinning with reasons.** DuckDB 1.5 (dlt's DuckLake destination is not yet DuckDB 2.0 compatible) and dbt Core v1.
 - **Tests.** pytest for the parser, dbt tests for uniqueness, nulls and accepted values.
+- **Split-adjusted NAVs.** 566 one-day NAV rebases (ETF unit splits, face-value changes, bad prints) are detected and corrected with a running log-sum window, so a 1:10 split is not a -90% crash.
+- **Cloud lakehouse.** Parquet in Neon Object Storage (S3 API) with the DuckLake catalog in Neon Postgres, migrated with a byte-exact reconciliation (17 files, 1,060,963,968 bytes).
+- **Incremental and memory-safe.** A narrow fact table plus a scheme dimension (star schema) with incremental dbt models: the daily refresh reads only new loads, about 12 seconds instead of over 2 minutes.
+- **Least privilege.** Grafana reads through a SELECT-only Postgres role on a small serving schema.
 
 ## Run it
 
@@ -77,13 +84,15 @@ Every Direct growth fund is ranked within its category each calendar year (2014 
 
 | This year | Next Q1 | Q2 | Q3 | Q4 |
 |---|---|---|---|---|
-| **Q1 (top)** | **36.1** | 27.2 | 18.0 | 18.7 |
-| Q2 | 27.9 | 29.5 | 26.9 | 15.8 |
+| **Q1 (top)** | **36.4** | 26.9 | 18.0 | 18.6 |
+| Q2 | 27.7 | 29.6 | 26.9 | 15.8 |
 | Q3 | 19.4 | 27.3 | 30.8 | 22.5 |
-| **Q4 (bottom)** | 21.9 | 18.5 | 23.2 | **36.4** |
+| **Q4 (bottom)** | 21.6 | 18.5 | 23.2 | **36.7** |
 
-- Pure luck would put 25% in every cell. A chi-square test gives **382.1 (9 degrees of freedom)**, far above the 27.88 needed for p < 0.001, so rankings do persist.
+- Pure luck would put 25% in every cell. A chi-square test gives **394.7 (9 degrees of freedom)**, far above the 27.88 needed for p < 0.001, so rankings do persist.
 - But **64% of top-quartile funds leave the top quartile the next year**, and nearly 1 in 5 drop to the bottom.
 - Persistence is not proof of manager skill: shared investment style within a category, and persistently high costs at the bottom, can produce the same pattern.
 
 Built with `RANK`, `PERCENT_RANK`, `NTILE(4)` and `LEAD` in `mart_category_ranks` and `mart_rank_persistence`.
+
+_Restated on 28 Dec 2026: rankings now use split-adjusted NAVs (see Engineering highlights), which moved the diagonal from 36.1 and 36.4 to 36.4 and 36.7, and the chi-square from 382.1 to 394.7._
