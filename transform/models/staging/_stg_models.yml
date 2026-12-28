@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: stg_nav
-    description: One cleaned row per scheme per NAV date, with plan and option conformed.
+    description: One NAV per scheme per date, newest load wins. Daily facts only.
     data_tests:
       - unique:
           column_name: "scheme_code || '|' || nav_date"
@@ -13,6 +13,12 @@ models:
         data_tests: [not_null]
       - name: nav
         data_tests: [not_null]
+
+  - name: dim_scheme
+    description: One row per scheme with its latest name, plan, option, category and fund house.
+    columns:
+      - name: scheme_code
+        data_tests: [unique, not_null]
       - name: plan_type
         data_tests:
           - accepted_values:

@@ -4,10 +4,21 @@ fundlens:
     dev:
       type: duckdb
       path: data/warehouse.duckdb
-      threads: 4
+      threads: 2
+      settings:
+        preserve_insertion_order: false
+        memory_limit: 4GB
       extensions:
         - ducklake
         - postgres
+        - httpfs
+      secrets:
+        - type: s3
+          key_id: "{{ env_var('AWS_ACCESS_KEY_ID') }}"
+          secret: "{{ env_var('AWS_SECRET_ACCESS_KEY') }}"
+          region: "{{ env_var('AWS_REGION') }}"
+          endpoint: "{{ env_var('AWS_ENDPOINT_URL_S3') | replace('https://', '') }}"
+          url_style: path
       attach:
         - path: "ducklake:postgres:{{ env_var('NEON_DATABASE_URL') }}"
           alias: lake

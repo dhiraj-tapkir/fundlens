@@ -1,10 +1,9 @@
 {{ config(materialized='table') }}
 
 with direct_growth as (
-    select scheme_code, arg_max(category, nav_date) as category
-    from {{ ref('stg_nav') }}
+    select scheme_code, category
+    from {{ ref('dim_scheme') }}
     where plan_type = 'direct' and option_type = 'growth'
-    group by scheme_code
 ),
 
 year_end as (

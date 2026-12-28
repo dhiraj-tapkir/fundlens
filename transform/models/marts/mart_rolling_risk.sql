@@ -8,7 +8,7 @@ with navs as (
         case when f.gap_days <= 10 then f.daily_return end as daily_return
     from {{ ref('fct_nav_daily') }} f
     where f.scheme_code in (
-        select scheme_code from {{ ref('stg_nav') }}
+        select scheme_code from {{ ref('dim_scheme') }}
         where plan_type = 'direct' and option_type = 'growth'
     )
 )
