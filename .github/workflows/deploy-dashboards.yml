@@ -1,0 +1,30 @@
+name: deploy-dashboards
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "grafana/**"
+      - ".github/workflows/deploy-dashboards.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GRAFANA_URL: ${{ secrets.GRAFANA_URL }}
+      GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install Python packages
+        run: uv sync --frozen
+
+      - name: Deploy dashboards to Grafana Cloud
+        run: uv run python -m grafana.deploy_dashboards
