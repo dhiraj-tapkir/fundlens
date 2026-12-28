@@ -63,6 +63,9 @@ jobs:
       - name: Build and test dbt models
         run: uv run dbt build --project-dir transform --profiles-dir transform
 
+      - name: Publish serving tables to Neon
+        run: uv run python -m serving.publish_to_neon
+
       - name: Save dbt warehouse to cache
         if: success()
         uses: actions/cache/save@v4
