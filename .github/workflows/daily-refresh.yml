@@ -66,6 +66,10 @@ jobs:
       - name: Publish serving tables to Neon
         run: uv run python -m serving.publish_to_neon
 
+      - name: Log the run for the ops dashboard
+        if: always()
+        run: uv run python -m serving.log_run
+
       - name: Save dbt warehouse to cache
         if: success()
         uses: actions/cache/save@v4

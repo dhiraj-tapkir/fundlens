@@ -1,6 +1,8 @@
 """Load AMFI NAV history into the bronze layer of the DuckLake with dlt."""
 import argparse
+import json
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import dlt
 from ingestion.lake import connect
@@ -47,6 +49,7 @@ def publish_to_lake():
     n = con.sql("select count(*) from lz.landing.nav_history").fetchall()[0][0]
     con.sql("insert into lake.bronze.nav_history by name select * from lz.landing.nav_history")
     print(f"appended {n} rows to lake.bronze.nav_history")
+    return n
 
 
 def main():
@@ -61,7 +64,9 @@ def main():
         dataset_name="landing",
     )
     print(pipeline.run(nav_history(args.start, args.end)))
-    publish_to_lake()
+    n = publish_to_lake()
+    summary = {"start": str(args.start), "end": str(args.end), "rows": n}
+    Path("data/last_load.json").write_text(json.dumps(summary))
 
 
 if __name__ == "__main__":
