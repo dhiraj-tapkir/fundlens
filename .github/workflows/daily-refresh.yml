@@ -1,0 +1,71 @@
+name: daily-refresh
+
+on:
+  schedule:
+    # 19:00 UTC Mon-Fri = 00:30 IST Tue-Sat, after AMFI's 11 PM IST NAV deadline
+    - cron: "0 19 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First day to load (YYYY-MM-DD). Blank = 5 days ago"
+        required: false
+      end:
+        description: "Last day to load (YYYY-MM-DD). Blank = today"
+        required: false
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install Python packages
+        run: uv sync --frozen
+
+      - name: Run parser tests
+        run: uv run pytest -q
+
+      - name: Restore dbt warehouse from cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/warehouse.duckdb
+          key: warehouse-${{ github.run_id }}
+          restore-keys: warehouse-
+
+      - name: Load NAVs into the lake
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          mkdir -p data
+          start="${START:-$(date -u -d '5 days ago' +%F)}"
+          end="${END:-$(date -u +%F)}"
+          echo "loading $start to $end"
+          uv run python -m ingestion.amfi_pipeline --start "$start" --end "$end"
+
+      - name: Build and test dbt models
+        run: uv run dbt build --project-dir transform --profiles-dir transform
+
+      - name: Save dbt warehouse to cache
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: data/warehouse.duckdb
+          key: warehouse-${{ github.run_id }}
