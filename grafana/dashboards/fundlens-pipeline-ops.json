@@ -1,0 +1,152 @@
+{
+  "uid": "fundlens-pipeline-ops",
+  "title": "FundLens - Pipeline Ops",
+  "tags": [
+    "fundlens"
+  ],
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Last run status",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "FUNDLENS_DS"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "select status from serving.pipeline_runs order by run_at desc limit 1",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Hours since last successful run",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "FUNDLENS_DS"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "select round((extract(epoch from now() - max(run_at)) / 3600)::numeric, 1) as hours\nfrom serving.pipeline_runs where status = 'success'",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Latest NAV date in the warehouse",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "FUNDLENS_DS"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "select max(nav_date)::text as latest_nav_date from serving.risk_latest",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Rows appended per run",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "FUNDLENS_DS"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "select run_at as time, rows_appended from serving.pipeline_runs\nwhere $__timeFilter(run_at) order by run_at",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "dbt build time per run (seconds)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "FUNDLENS_DS"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "select run_at as time, dbt_seconds from serving.pipeline_runs\nwhere $__timeFilter(run_at) order by run_at",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Recent runs",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "FUNDLENS_DS"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "select run_at, source, status, load_start, load_end, rows_appended,\n  models_built, tests_passed, tests_failed, dbt_seconds\nfrom serving.pipeline_runs order by run_at desc limit 20",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code"
+        }
+      ]
+    }
+  ]
+}

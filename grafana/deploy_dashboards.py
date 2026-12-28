@@ -59,6 +59,37 @@ def market_pulse():
     }
 
 
+LAST_STATUS = "select status from serving.pipeline_runs order by run_at desc limit 1"
+HOURS_SINCE_OK = """select round((extract(epoch from now() - max(run_at)) / 3600)::numeric, 1) as hours
+from serving.pipeline_runs where status = 'success'"""
+LATEST_NAV = "select max(nav_date)::text as latest_nav_date from serving.risk_latest"
+ROWS_PER_RUN = """select run_at as time, rows_appended from serving.pipeline_runs
+where $__timeFilter(run_at) order by run_at"""
+DBT_TIME = """select run_at as time, dbt_seconds from serving.pipeline_runs
+where $__timeFilter(run_at) order by run_at"""
+RECENT_RUNS = """select run_at, source, status, load_start, load_end, rows_appended,
+  models_built, tests_passed, tests_failed, dbt_seconds
+from serving.pipeline_runs order by run_at desc limit 20"""
+
+
+def pipeline_ops():
+    return {
+        "uid": "fundlens-pipeline-ops",
+        "title": "FundLens - Pipeline Ops",
+        "tags": ["fundlens"],
+        "schemaVersion": 39,
+        "time": {"from": "now-30d", "to": "now"},
+        "panels": [
+            panel("stat", "Last run status", LAST_STATUS, 0, 0, 6, 5),
+            panel("stat", "Hours since last successful run", HOURS_SINCE_OK, 6, 0, 6, 5),
+            panel("stat", "Latest NAV date in the warehouse", LATEST_NAV, 12, 0, 12, 5),
+            panel("timeseries", "Rows appended per run", ROWS_PER_RUN, 0, 5, 12, 9),
+            panel("timeseries", "dbt build time per run (seconds)", DBT_TIME, 12, 5, 12, 9),
+            panel("table", "Recent runs", RECENT_RUNS, 0, 14, 24, 9),
+        ],
+    }
+
+
 def main():
     load_dotenv(".env")
     base = os.environ["GRAFANA_URL"].rstrip("/")
@@ -66,7 +97,7 @@ def main():
     sources = requests.get(f"{base}/api/datasources", headers=headers, timeout=30).json()
     uid = next(s["uid"] for s in sources if s["type"] == PG)
 
-    for dash in [market_pulse()]:
+    for dash in [market_pulse(), pipeline_ops()]:
         text = json.dumps(dash, indent=2)
         Path(f"grafana/dashboards/{dash['uid']}.json").write_text(text + "\n")
         payload = {"dashboard": json.loads(text.replace("FUNDLENS_DS", uid)), "overwrite": True}
