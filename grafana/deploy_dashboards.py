@@ -7,16 +7,21 @@ import requests
 from dotenv import load_dotenv
 
 PG = "grafana-postgresql-datasource"
+STAT = {"fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "green"}}}}
+HBAR = {"options": {"orientation": "horizontal", "showValue": "always"}}
 
 
-def panel(kind, title, sql, x, y, w, h):
+def panel(kind, title, sql, x, y, w, h, **extra):
     return {
         "type": kind,
         "title": title,
         "datasource": {"type": PG, "uid": "FUNDLENS_DS"},
         "gridPos": {"x": x, "y": y, "w": w, "h": h},
         "targets": [{"refId": "A", "rawSql": sql, "format": "table", "rawQuery": True, "editorMode": "code"}],
+        **extra,
     }
+
+
 
 
 MEDIAN_GAP = "select round((100 * percentile_cont(0.5) within group (order by annual_cost_gap))::numeric, 2) as median_gap_pct from serving.cost_gap"
@@ -45,10 +50,10 @@ def market_pulse():
         "tags": ["fundlens"],
         "schemaVersion": 39,
         "panels": [
-            panel("stat", "Median yearly cost of a Regular plan (%)", MEDIAN_GAP, 0, 0, 6, 5),
-            panel("stat", "Direct/Regular pairs measured", PAIRS, 6, 0, 6, 5),
+            panel("stat", "Median yearly cost of a Regular plan (%)", MEDIAN_GAP, 0, 0, 6, 5, **STAT),
+            panel("stat", "Direct/Regular pairs measured", PAIRS, 6, 0, 6, 5, **STAT),
             panel("table", "Skill or luck: next year's quartile (% of funds)", PERSISTENCE, 12, 0, 12, 9),
-            panel("barchart", "Cost of Regular vs Direct by category (median %)", BY_CATEGORY, 0, 5, 12, 12),
+            panel("barchart", "Cost of Regular vs Direct by category (median %)", BY_CATEGORY, 0, 5, 12, 12, **HBAR),
             panel("table", "Deepest current drawdowns (Direct growth)", DRAWDOWNS, 12, 9, 12, 12),
         ],
     }

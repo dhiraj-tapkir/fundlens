@@ -27,7 +27,15 @@
           "rawQuery": true,
           "editorMode": "code"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        }
+      }
     },
     {
       "type": "stat",
@@ -50,7 +58,15 @@
           "rawQuery": true,
           "editorMode": "code"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        }
+      }
     },
     {
       "type": "table",
@@ -96,7 +112,11 @@
           "rawQuery": true,
           "editorMode": "code"
         }
-      ]
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always"
+      }
     },
     {
       "type": "table",

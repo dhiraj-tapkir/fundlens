@@ -7,7 +7,7 @@ with direct_growth as (
 ),
 
 year_end as (
-    select f.scheme_code, year(f.nav_date) as yr, arg_max(f.nav, f.nav_date) as nav_end
+    select f.scheme_code, year(f.nav_date) as yr, arg_max(f.adj_nav, f.nav_date) as nav_end
     from {{ ref('fct_nav_daily') }} f
     join direct_growth using (scheme_code)
     group by all

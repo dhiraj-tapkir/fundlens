@@ -4,7 +4,7 @@ with navs as (
     select
         f.scheme_code,
         f.nav_date,
-        f.nav,
+        f.adj_nav as nav,
         case when f.gap_days <= 10 then f.daily_return end as daily_return
     from {{ ref('fct_nav_daily') }} f
     where f.scheme_code in (

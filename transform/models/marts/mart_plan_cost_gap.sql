@@ -2,7 +2,7 @@
 
 with joined as (
     select p.amc, p.base_name, p.category, p.direct_code, p.regular_code,
-           d.nav_date, d.nav as direct_nav, r.nav as regular_nav
+           d.nav_date, d.adj_nav as direct_nav, r.adj_nav as regular_nav
     from {{ ref('int_plan_pairs') }} p
     join {{ ref('fct_nav_daily') }} d on d.scheme_code = p.direct_code
     join {{ ref('fct_nav_daily') }} r
