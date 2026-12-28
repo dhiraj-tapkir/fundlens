@@ -1,0 +1,74 @@
+"""Build FundLens Grafana dashboards in Python, save them as JSON, and deploy via the Grafana API."""
+import json
+import os
+from pathlib import Path
+
+import requests
+from dotenv import load_dotenv
+
+PG = "grafana-postgresql-datasource"
+
+
+def panel(kind, title, sql, x, y, w, h):
+    return {
+        "type": kind,
+        "title": title,
+        "datasource": {"type": PG, "uid": "FUNDLENS_DS"},
+        "gridPos": {"x": x, "y": y, "w": w, "h": h},
+        "targets": [{"refId": "A", "rawSql": sql, "format": "table", "rawQuery": True, "editorMode": "code"}],
+    }
+
+
+MEDIAN_GAP = "select round((100 * percentile_cont(0.5) within group (order by annual_cost_gap))::numeric, 2) as median_gap_pct from serving.cost_gap"
+PAIRS = "select count(*) as pairs from serving.cost_gap"
+BY_CATEGORY = """select regexp_replace(category, '^.*- ', '') as category,
+  round((100 * percentile_cont(0.5) within group (order by annual_cost_gap))::numeric, 2) as gap_pct
+from serving.cost_gap group by category having count(*) >= 10 order by gap_pct desc limit 15"""
+PERSISTENCE = """select 'Q' || quartile as this_year,
+  max(pct_of_row) filter (where next_quartile = 1) as next_q1,
+  max(pct_of_row) filter (where next_quartile = 2) as next_q2,
+  max(pct_of_row) filter (where next_quartile = 3) as next_q3,
+  max(pct_of_row) filter (where next_quartile = 4) as next_q4
+from serving.rank_persistence group by quartile order by quartile"""
+DRAWDOWNS = """select d.scheme_name, regexp_replace(d.category, '^.*- ', '') as category,
+  round((100 * r.drawdown)::numeric, 1) as drawdown_pct,
+  round((100 * r.return_1y)::numeric, 1) as return_1y_pct,
+  round((100 * r.vol_1y)::numeric, 1) as vol_1y_pct
+from serving.risk_latest r join serving.dim_scheme d using (scheme_code)
+where r.nav_date > current_date - 10 order by r.drawdown limit 15"""
+
+
+def market_pulse():
+    return {
+        "uid": "fundlens-market-pulse",
+        "title": "FundLens - Market Pulse",
+        "tags": ["fundlens"],
+        "schemaVersion": 39,
+        "panels": [
+            panel("stat", "Median yearly cost of a Regular plan (%)", MEDIAN_GAP, 0, 0, 6, 5),
+            panel("stat", "Direct/Regular pairs measured", PAIRS, 6, 0, 6, 5),
+            panel("table", "Skill or luck: next year's quartile (% of funds)", PERSISTENCE, 12, 0, 12, 9),
+            panel("barchart", "Cost of Regular vs Direct by category (median %)", BY_CATEGORY, 0, 5, 12, 12),
+            panel("table", "Deepest current drawdowns (Direct growth)", DRAWDOWNS, 12, 9, 12, 12),
+        ],
+    }
+
+
+def main():
+    load_dotenv(".env")
+    base = os.environ["GRAFANA_URL"].rstrip("/")
+    headers = {"Authorization": f"Bearer {os.environ['GRAFANA_TOKEN']}"}
+    sources = requests.get(f"{base}/api/datasources", headers=headers, timeout=30).json()
+    uid = next(s["uid"] for s in sources if s["type"] == PG)
+
+    for dash in [market_pulse()]:
+        text = json.dumps(dash, indent=2)
+        Path(f"grafana/dashboards/{dash['uid']}.json").write_text(text + "\n")
+        payload = {"dashboard": json.loads(text.replace("FUNDLENS_DS", uid)), "overwrite": True}
+        resp = requests.post(f"{base}/api/dashboards/db", headers=headers, json=payload, timeout=30)
+        resp.raise_for_status()
+        print(f"deployed {dash['title']}: {base}{resp.json()['url']}")
+
+
+if __name__ == "__main__":
+    main()

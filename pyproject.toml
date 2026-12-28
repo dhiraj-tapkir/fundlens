@@ -9,6 +9,7 @@ dependencies = [
     "dlt[duckdb,ducklake]>=1.31.0",
     "duckdb>=1.5.2,<2",
     "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
 ]
 
 [dependency-groups]

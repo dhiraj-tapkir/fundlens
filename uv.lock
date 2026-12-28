@@ -502,6 +502,7 @@ dependencies = [
     { name = "dlt", extra = ["duckdb", "ducklake"] },
     { name = "duckdb" },
     { name = "python-dotenv" },
+    { name = "requests" },
 ]
 
 [package.dev-dependencies]
@@ -517,6 +518,7 @@ requires-dist = [
     { name = "dlt", extras = ["duckdb", "ducklake"], specifier = ">=1.31.0" },
     { name = "duckdb", specifier = ">=1.5.2,<2" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "requests", specifier = ">=2.34.2" },
 ]
 
 [package.metadata.requires-dev]
