@@ -17,7 +17,7 @@ jobs:
     steps:
       - name: Read what Dependabot is updating
         id: meta
-        uses: dependabot/fetch-metadata@v2
+        uses: dependabot/fetch-metadata@v3
 
       - name: Auto-merge minor and patch updates once checks pass
         if: steps.meta.outputs.update-type != 'version-update:semver-major'

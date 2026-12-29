@@ -17,7 +17,7 @@ jobs:
       AWS_SECRET_ACCESS_KEY: dummy
       AWS_REGION: ap-southeast-1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
         run: |
@@ -42,7 +42,7 @@ jobs:
     steps:
       - name: Get a token for fundlens-bot
         id: bot
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.BOT_APP_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
