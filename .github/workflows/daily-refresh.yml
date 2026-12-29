@@ -76,3 +76,20 @@ jobs:
         with:
           path: data/warehouse.duckdb
           key: warehouse-${{ github.run_id }}
+
+      - name: Get a token for fundlens-bot
+        id: bot
+        if: always()
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - name: Open or close the failure issue
+        if: always() && steps.bot.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: .github/scripts/pipeline_issue.sh
