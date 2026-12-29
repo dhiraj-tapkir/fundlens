@@ -1,0 +1,44 @@
+name: chatops-backfill
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chatops-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    # only new comments on issues (not PRs) that start with /backfill
+    if: startsWith(github.event.comment.body, '/backfill') && !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get a token for fundlens-bot
+        id: bot
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - name: Acknowledge the command with 👀
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: gh api "repos/$GH_REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes > /dev/null
+
+      - name: Run the /backfill command
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+          ASSOCIATION: ${{ github.event.comment.author_association }}
+        run: .github/scripts/backfill_command.sh
