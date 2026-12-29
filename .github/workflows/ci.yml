@@ -36,7 +36,7 @@ jobs:
   comment:
     needs: checks
     # run even when checks fail, only on PRs, and only from this repo (fork PRs get no secrets)
-    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
