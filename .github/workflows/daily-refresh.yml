@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 45
     env:
       NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      PGPASSWORD: ${{ secrets.PGPASSWORD }}
       AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
