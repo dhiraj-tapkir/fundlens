@@ -69,6 +69,8 @@ Grafana Cloud dashboards   |   GitHub Actions: weekday refresh with a cached war
 
 ## Engineering highlights
 
+Every major choice, with the alternatives and the trade-offs, is written up in [docs/design-decisions.md](docs/design-decisions.md).
+
 - **Defensive parsing.** A data row must match `^[0-9]+;`. A looser rule broke on the fund house "360 ONE Mutual Fund", which starts with a digit. Rows with the wrong field count fail loudly.
 - **Idempotent loads.** Reloading the same dates leaves exactly the same rows (proven: 44,016 rows before and after a rerun).
 - **Row counts reconcile** across the shell, DuckDB, the Python parser and the lakehouse.
