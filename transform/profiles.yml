@@ -25,3 +25,8 @@ fundlens:
           read_only: true
           options:
             metadata_schema: fundlens
+    ci:
+      # local smoke test: plain DuckDB file, no lake attach, no secrets
+      type: duckdb
+      path: "{{ env_var('SMOKE_DUCKDB', 'data/smoke.duckdb') }}"
+      threads: 2

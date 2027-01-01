@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: bronze
     description: Raw AMFI NAV history loaded by dlt into the DuckLake.
-    database: lake
+    database: "{{ var('bronze_database', 'lake') }}"
     schema: bronze
     tables:
       - name: nav_history
