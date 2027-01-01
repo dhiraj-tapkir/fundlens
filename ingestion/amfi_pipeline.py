@@ -27,8 +27,13 @@ def date_windows(start, end, days=30):
     primary_key=["scheme_code", "nav_date"],
     write_disposition="replace",
 )
-def nav_history(start, end):
-    """Download each window from AMFI and yield parsed NAV rows."""
+def nav_history(start, end, source_file=None):
+    """Download each window from AMFI and yield parsed NAV rows.
+
+    With source_file, read a saved AMFI history file instead (used by the smoke test)."""
+    if source_file:
+        yield from parse_history(Path(source_file).read_text(encoding="utf-8"))
+        return
     for lo, hi in date_windows(start, end):
         params = {"frmdt": lo.strftime("%d-%b-%Y"), "todt": hi.strftime("%d-%b-%Y")}
         resp = requests.get(HISTORY_URL, params=params, timeout=180)
