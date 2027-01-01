@@ -12,12 +12,14 @@ FundLens pairs **Direct and Regular growth plans** (93% of Direct growth plans m
 |---|---|
 | Median across all pairs | **0.72% a year** |
 | Middle half of pairs | 0.44% to 1.19% |
-| Cheapest category (Liquid) | 0.10% |
-| Costliest equity category | 1.57% (sectoral funds) |
+| Cheapest category (Overnight) | 0.09% |
+| Costliest equity category | 1.49% (small cap funds) |
 
-At the median gap, ₹10 lakh invested for 20 years at 12% ends about **₹12.9 lakh lower** in the Regular plan. At the 1.5% gap typical of small-cap and sectoral funds, it ends about **₹25 lakh lower**.
+At the median gap, ₹10 lakh invested for 20 years at 12% ends about **₹12.9 lakh lower** in the Regular plan. At the 1.5% gap typical of small-cap and multi-cap funds, it ends about **₹25 lakh lower**.
 
-_Based on 31.7 million NAV rows from January 2013 to December 2026, and 1,572 pairs with at least a year of overlapping history._
+_Based on 31.8 million NAV rows from January 2013 to December 2026, and 1,574 pairs with at least a year of overlapping history (as of 1 January 2027)._
+
+_Restated 1 January 2027: AMFI uses several labels for one category (pre-2018 names, "Scheme" vs "Schemes"), which had split 26 categories. A reviewed mapping (112 labels to 67 SEBI categories) now groups them. The costliest category was previously reported as sectoral funds at 1.57%, a partial group; Sectoral/Thematic as a whole is 1.35% across 233 pairs. The overall median did not change._
 
 ## How it works
 
@@ -73,24 +75,24 @@ uv run pytest
 ## Roadmap
 
 - Year-by-year cost gap, to show the effect of SEBI's expense ratio reforms
-- Category mapping across SEBI's 2018 recategorisation, then persistence split by asset class
+- Persistence split by asset class (categories are now mapped: 112 AMFI labels to 67 SEBI categories)
 - Lake data in free cloud storage plus a daily GitHub Actions refresh
 - Grafana dashboards for pipeline health and market pulse
 - An interactive web app (React, D3, DuckDB-WASM)
 
 ## Skill or luck? Quartile persistence
 
-Every Direct growth fund is ranked within its category each calendar year (2014 to 2025, categories with at least 8 funds, 6,630 year-to-year transitions). Rows are this year's quartile, columns next year's (% of row):
+Every Direct growth fund is ranked within its category each calendar year (2014 to 2025, categories with at least 8 funds, 7,743 year-to-year transitions). Rows are this year's quartile, columns next year's (% of row):
 
 | This year | Next Q1 | Q2 | Q3 | Q4 |
 |---|---|---|---|---|
-| **Q1 (top)** | **36.4** | 26.9 | 18.0 | 18.6 |
-| Q2 | 27.7 | 29.6 | 26.9 | 15.8 |
-| Q3 | 19.4 | 27.3 | 30.8 | 22.5 |
-| **Q4 (bottom)** | 21.6 | 18.5 | 23.2 | **36.7** |
+| **Q1 (top)** | **35.2** | 26.1 | 19.3 | 19.3 |
+| Q2 | 27.6 | 29.8 | 26.1 | 16.5 |
+| Q3 | 20.4 | 27.6 | 29.7 | 22.4 |
+| **Q4 (bottom)** | 20.5 | 18.7 | 24.1 | **36.6** |
 
-- Pure luck would put 25% in every cell. A chi-square test gives **394.7 (9 degrees of freedom)**, far above the 27.88 needed for p < 0.001, so rankings do persist.
-- But **64% of top-quartile funds leave the top quartile the next year**, and nearly 1 in 5 drop to the bottom.
+- Pure luck would put 25% in every cell. A chi-square test gives **397.4 (9 degrees of freedom)**, far above the 27.88 needed for p < 0.001, so rankings do persist.
+- But **65% of top-quartile funds leave the top quartile the next year**, and nearly 1 in 5 drop to the bottom.
 - Persistence is not proof of manager skill: shared investment style within a category, and persistently high costs at the bottom, can produce the same pattern.
 
 Built with `RANK`, `PERCENT_RANK`, `NTILE(4)` and `LEAD` in `mart_category_ranks` and `mart_rank_persistence`.
