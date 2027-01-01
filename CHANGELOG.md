@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.4.0](https://github.com/dhiraj-tapkir/fundlens/compare/v0.3.1...v0.4.0) (2027-01-01)
+
+
+### Features
+
+* **orchestration:** Airflow + Cosmos DAG ([#27](https://github.com/dhiraj-tapkir/fundlens/issues/27)) ([f6ee3f3](https://github.com/dhiraj-tapkir/fundlens/commit/f6ee3f3de6d8a1c608a63f3dcfe55a351fa0eb67))
+
+
+### Bug Fixes
+
+* **serving:** build-then-swap for the Neon serving tables ([#21](https://github.com/dhiraj-tapkir/fundlens/issues/21)) ([a5bb8c0](https://github.com/dhiraj-tapkir/fundlens/commit/a5bb8c046251b64f32233056b3aff0d357230e78))
+
+
+### Documentation
+
+* design decisions ([#26](https://github.com/dhiraj-tapkir/fundlens/issues/26)) ([e5e111c](https://github.com/dhiraj-tapkir/fundlens/commit/e5e111cc161d063b98d913261d1cebeaa904db5b))
+* README dashboard and automation sections, findings first ([#25](https://github.com/dhiraj-tapkir/fundlens/issues/25)) ([73e5f3b](https://github.com/dhiraj-tapkir/fundlens/commit/73e5f3ba968f01edacf8ec0730f39fcc3e9d5ea2))
+
+
+### CI and Automation
+
+* rename the test step to include the smoke test ([#24](https://github.com/dhiraj-tapkir/fundlens/issues/24)) ([0f74dab](https://github.com/dhiraj-tapkir/fundlens/commit/0f74dab5ccc2d77f58a10bef6cf25f4035349cfe))
+
 ## [0.3.1](https://github.com/dhiraj-tapkir/fundlens/compare/v0.3.0...v0.3.1) (2027-01-01)
 
 
