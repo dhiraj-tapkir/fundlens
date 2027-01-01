@@ -27,7 +27,7 @@ jobs:
       - name: Install Python packages
         run: uv sync --frozen
 
-      - name: Parser tests
+      - name: Tests (parser + end-to-end smoke)
         run: uv run pytest -q
 
       - name: dbt parse (catches broken SQL, refs and YAML)
@@ -61,7 +61,7 @@ jobs:
           body="$marker
           $icon **$verdict** for \`${SHA:0:7}\`
 
-          - Parser tests (pytest)
+          - Tests: parser + end-to-end smoke, dlt and dbt on a real AMFI sample (pytest)
           - dbt parse (models, refs, YAML)
 
           [View the run]($RUN_URL)
