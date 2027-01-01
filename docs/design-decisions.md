@@ -60,7 +60,7 @@ Each entry: what was decided, what else was considered, why, and what it costs. 
 - **Decided:** a weekday cron workflow runs load, dbt, publish and logging; the DuckDB warehouse is restored from the Actions cache so each run is incremental.
 - **Considered:** Airflow or Dagster on a server; a full rebuild every night.
 - **Why:** no server to run or pay for; the first cloud run took 4m21s, and later runs only process new loads.
-- **Costs:** a cron job, not a scheduler with retries per task, backfills and a task-level view (an Airflow DAG is the planned comparison); an evicted cache means one full rebuild (about 1 GB of transfer).
+- **Costs:** a cron job, not a scheduler with retries per task, backfills and a task-level view (decision 15 adds these for on-demand runs); an evicted cache means one full rebuild (about 1 GB of transfer).
 
 ## 11. A GitHub App for the bot, not a personal token
 - **Decided:** fundlens-bot is a GitHub App installed on this repository only, with read/write on actions, code, issues and pull requests; each job mints a one-hour token from its private key.
@@ -85,6 +85,13 @@ Each entry: what was decided, what else was considered, why, and what it costs. 
 - **Considered:** reporting only top-fund returns; regression on past returns.
 - **Why:** the table is easy to read, and the chi-square (397.4 on 9 degrees of freedom, against 27.88 for p < 0.001) shows ranks persist more than luck allows, while 65% of top-quartile funds still leave the top quartile a year later.
 - **Costs:** persistence is not proof of skill; shared style and persistently high costs can produce the same pattern, and the README says so.
+
+## 15. Airflow + Cosmos on demand, next to GitHub Actions
+- **Decided:** a local Airflow DAG (`orchestration/`) with Cosmos rendering each dbt model and its tests as tasks, from the dbt manifest. No schedule: it runs on demand with optional `start`/`end` dates, one task at a time.
+- **Considered:** moving the nightly run to Airflow; running `dbt build` as a single Airflow task.
+- **Why:** per-model status, logs, durations and retries, and `upstream_failed` holds back publishing when any step fails (the first run did exactly that). Rendering from the manifest means parsing the DAG never starts dbt or touches Neon. Keeping Actions as the only scheduler avoids two runs publishing at once.
+- **Costs:** DuckDB allows one writer, so tasks run serially; every model is a separate dbt process that re-attaches the lake (about 3 minutes against under a minute for one incremental `dbt build`); Airflow runs only while the laptop does.
+- **What broke first:** two relative paths. `profiles.yml` pointed at `data/warehouse.duckdb` relative to the working folder, so dbt inside Cosmos's temporary project copy would have silently built an empty new warehouse (now an absolute path from `FUNDLENS_WAREHOUSE`). And parsing with a relative `--project-dir` saved a relative root path into the manifest, so the seed could not find its CSV (caught by the first run's logs; now parsed with an absolute path).
 
 ## What I would do differently
 - Budget data transfer from day one: backfills and full refreshes used up a month's free allowance in a week.

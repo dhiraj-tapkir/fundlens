@@ -112,6 +112,18 @@ FundLens runs itself. A GitHub App, **fundlens-bot**, and a set of workflows han
 
 Security: the app is installed on this repository only, secrets live in GitHub's encrypted store, the database password is kept out of connection strings so errors cannot print it, and Grafana uses a read-only role.
 
+## Orchestration: Airflow + Cosmos
+
+GitHub Actions runs the pipeline every weekday night. For manual runs and backfills there is also an Airflow DAG (`orchestration/dags/fundlens_pipeline.py`) in which Cosmos turns every dbt model and its tests into their own tasks, so each step has its own status, duration, log and retry, and a failure stops publishing.
+
+![FundLens DAG in Airflow: every dbt model as its own task](docs/images/airflow-fundlens-graph.png)
+
+The grid shows the first run failing at the seed (later steps held back, nothing published) and the fixed run passing all 17 tasks:
+
+![Airflow grid: a failed run, then the fixed run](docs/images/airflow-fundlens-grid.png)
+
+Run it locally with `./orchestration/start_airflow.sh`, then open http://localhost:8080. Airflow lives in its own environment (`~/airflow`), and the launcher loads secrets into Airflow's process so none appear in DAG code or the UI.
+
 ## Run it
 
 ```bash
