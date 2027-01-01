@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.1](https://github.com/dhiraj-tapkir/fundlens/compare/v0.3.0...v0.3.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* one SEBI category per AMFI label (category_map seed) ([#17](https://github.com/dhiraj-tapkir/fundlens/issues/17)) ([90df872](https://github.com/dhiraj-tapkir/fundlens/commit/90df87275f0aa56863090f8dbd1b661d799578e1))
+
+
+### Documentation
+
+* restate README after category mapping ([#20](https://github.com/dhiraj-tapkir/fundlens/issues/20)) ([49581c8](https://github.com/dhiraj-tapkir/fundlens/commit/49581c85e4a08852984bbb4d8f4e140b2d5f924e))
+
 ## [0.3.0](https://github.com/dhiraj-tapkir/fundlens/compare/v0.2.0...v0.3.0) (2027-01-01)
 
 
