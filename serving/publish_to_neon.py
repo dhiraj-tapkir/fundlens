@@ -1,4 +1,9 @@
-"""Copy small, dashboard-ready tables from the local warehouse into Neon Postgres."""
+"""Copy small, dashboard-ready tables from the local warehouse into Neon Postgres.
+
+Build-then-swap: every table is first built as serving.<name>__new. Only when all of them
+exist are they swapped in with one Postgres transaction, so a failure part-way leaves the
+live tables untouched and the dashboard never sees a missing or half-updated set.
+"""
 import os
 
 import duckdb
@@ -22,12 +27,24 @@ def main():
     con.sql(f"attach '{os.environ['NEON_DATABASE_URL']}' as neon (type postgres)")
     con.sql("call postgres_execute('neon', 'create schema if not exists serving')")
 
+    # phase 1: build everything next to the live tables
     for name, query in TABLES.items():
-        con.sql(f"drop table if exists neon.serving.{name}")
-        con.sql(f"create table neon.serving.{name} as {query}")
+        con.sql(f"drop table if exists neon.serving.{name}__new")
+        con.sql(f"create table neon.serving.{name}__new as {query}")
+
+    # phase 2: swap all tables in one transaction (all or nothing)
+    swap = ["begin;"]
+    for name in TABLES:
+        swap += [f"alter table if exists serving.{name} rename to {name}__old;",
+                 f"alter table serving.{name}__new rename to {name};",
+                 f"drop table if exists serving.{name}__old;"]
+    swap.append("commit;")
+    con.execute("call postgres_execute('neon', ?)", [" ".join(swap)])
+    con.sql("call pg_clear_cache()")
+
+    for name in TABLES:
         rows = con.sql(f"select count(*) from neon.serving.{name}").fetchall()[0][0]
         print(f"serving.{name}: {rows} rows")
-
     size = con.sql("select * from postgres_query('neon', 'select pg_size_pretty(pg_database_size(current_database()))')")
     print("neon database size:", size.fetchall()[0][0])
 
