@@ -5,11 +5,11 @@ import duckdb
 from dotenv import load_dotenv
 
 TABLES = {
-    "dim_scheme": "select scheme_code, scheme_name, plan_type, option_type, scheme_type, category, amc from wh.main.dim_scheme",
-    "cost_gap": "select * from wh.main.mart_plan_cost_gap",
-    "category_ranks": "select * from wh.main.mart_category_ranks",
-    "rank_persistence": "select * from wh.main.mart_rank_persistence",
-    "risk_latest": """select * from wh.main.mart_rolling_risk
+    "dim_scheme": "select scheme_code, scheme_name, plan_type, option_type, scheme_type, category, asset_class, amc from warehouse.main.int_scheme",
+    "cost_gap": "select * from warehouse.main.mart_plan_cost_gap",
+    "category_ranks": "select * from warehouse.main.mart_category_ranks",
+    "rank_persistence": "select * from warehouse.main.mart_rank_persistence",
+    "risk_latest": """select * from warehouse.main.mart_rolling_risk
                       qualify row_number() over (partition by scheme_code order by nav_date desc) = 1""",
 }
 
@@ -17,7 +17,7 @@ TABLES = {
 def main():
     load_dotenv(".env")
     con = duckdb.connect()
-    con.sql("attach 'data/warehouse.duckdb' as wh (read_only)")
+    con.sql("attach 'data/warehouse.duckdb' as warehouse (read_only)")
     con.sql("install postgres; load postgres")
     con.sql(f"attach '{os.environ['NEON_DATABASE_URL']}' as neon (type postgres)")
     con.sql("call postgres_execute('neon', 'create schema if not exists serving')")

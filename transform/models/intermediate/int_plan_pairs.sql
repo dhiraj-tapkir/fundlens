@@ -8,7 +8,7 @@ with schemes as (
             regexp_replace(upper(scheme_name),
                 '\b(DIRECT|REGULAR|PLANS?|GROWTH|OPTION)\b', ' ', 'g'),
             '[^A-Z0-9]+', ' ', 'g')) as base_name
-    from {{ ref('dim_scheme') }}
+    from {{ ref('int_scheme') }}
     where plan_type in ('direct', 'regular') and option_type = 'growth'
 ),
 

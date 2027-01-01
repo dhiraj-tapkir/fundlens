@@ -26,7 +26,7 @@ def panel(kind, title, sql, x, y, w, h, **extra):
 
 MEDIAN_GAP = "select round((100 * percentile_cont(0.5) within group (order by annual_cost_gap))::numeric, 2) as median_gap_pct from serving.cost_gap"
 PAIRS = "select count(*) as pairs from serving.cost_gap"
-BY_CATEGORY = """select regexp_replace(category, '^.*- ', '') as category,
+BY_CATEGORY = """select category,
   round((100 * percentile_cont(0.5) within group (order by annual_cost_gap))::numeric, 2) as gap_pct
 from serving.cost_gap group by category having count(*) >= 10 order by gap_pct desc limit 15"""
 PERSISTENCE = """select 'Q' || quartile as this_year,
@@ -35,7 +35,7 @@ PERSISTENCE = """select 'Q' || quartile as this_year,
   max(pct_of_row) filter (where next_quartile = 3) as next_q3,
   max(pct_of_row) filter (where next_quartile = 4) as next_q4
 from serving.rank_persistence group by quartile order by quartile"""
-DRAWDOWNS = """select d.scheme_name, regexp_replace(d.category, '^.*- ', '') as category,
+DRAWDOWNS = """select d.scheme_name, d.category,
   round((100 * r.drawdown)::numeric, 1) as drawdown_pct,
   round((100 * r.return_1y)::numeric, 1) as return_1y_pct,
   round((100 * r.vol_1y)::numeric, 1) as vol_1y_pct

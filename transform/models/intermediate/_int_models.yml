@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_scheme
+    columns:
+      - name: asset_class
+        description: "'Unmapped' means AMFI used a label missing from category_map; rerun scripts/build_category_map.py and review."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Equity', 'Debt', 'Hybrid', 'Solution Oriented', 'Other']
