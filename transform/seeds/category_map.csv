@@ -1,0 +1,113 @@
+raw_category,category,asset_class
+Balanced,Legacy - Balanced,Other
+Children’s Fund - Childrens' Fund,Children's Fund,Solution Oriented
+Debt Scheme - Banking and PSU Fund,Banking and PSU Fund,Debt
+Debt Scheme - Corporate Bond Fund,Corporate Bond Fund,Debt
+Debt Scheme - Credit Risk Fund,Credit Risk Fund,Debt
+Debt Scheme - Dynamic Bond,Dynamic Bond Fund,Debt
+Debt Scheme - Floater Fund,Floater Fund,Debt
+Debt Scheme - Gilt Fund,Gilt Fund,Debt
+Debt Scheme - Liquid Fund,Liquid Fund,Debt
+Debt Scheme - Long Duration Fund,Long Duration Fund,Debt
+Debt Scheme - Low Duration Fund,Low Duration Fund,Debt
+Debt Scheme - Medium Duration Fund,Medium Duration Fund,Debt
+Debt Scheme - Medium to Long Duration Fund,Medium to Long Duration Fund,Debt
+Debt Scheme - Money Market Fund,Money Market Fund,Debt
+Debt Scheme - Overnight Fund,Overnight Fund,Debt
+Debt Scheme - Short Duration Fund,Short Duration Fund,Debt
+Debt Scheme - Ultra Short Duration Fund,Ultra Short Duration Fund,Debt
+ELSS,ELSS,Equity
+Equity Scheme - Contra Fund,Contra Fund,Equity
+Equity Scheme - Dividend Yield Fund,Dividend Yield Fund,Equity
+Equity Scheme - ELSS,ELSS,Equity
+Equity Scheme - Flexi Cap Fund,Flexi Cap Fund,Equity
+Equity Scheme - Focused Fund,Focused Fund,Equity
+Equity Scheme - Large & Mid Cap Fund,Large & Mid Cap Fund,Equity
+Equity Scheme - Large Cap Fund,Large Cap Fund,Equity
+Equity Scheme - Mid Cap Fund,Mid Cap Fund,Equity
+Equity Scheme - Multi Cap Fund,Multi Cap Fund,Equity
+Equity Scheme - Sectoral/ Thematic,Sectoral/Thematic Fund,Equity
+Equity Scheme - Small Cap Fund,Small Cap Fund,Equity
+Equity Scheme - Value Fund,Value Fund,Equity
+Equity Schemes - Contra Fund,Contra Fund,Equity
+Equity Schemes - Dividend Yield Fund,Dividend Yield Fund,Equity
+Equity Schemes - ELSS- Tax Saver Fund,ELSS,Equity
+Equity Schemes - Flexi Cap Fund,Flexi Cap Fund,Equity
+Equity Schemes - Focused Fund,Focused Fund,Equity
+Equity Schemes - Large & Mid Cap Fund,Large & Mid Cap Fund,Equity
+Equity Schemes - Large Cap Fund,Large Cap Fund,Equity
+Equity Schemes - Mid Cap Fund,Mid Cap Fund,Equity
+Equity Schemes - Multi Cap Fund,Multi Cap Fund,Equity
+Equity Schemes - Sectoral Fund,Sectoral/Thematic Fund,Equity
+Equity Schemes - Small Cap Fund,Small Cap Fund,Equity
+Equity Schemes - Thematic Fund,Sectoral/Thematic Fund,Equity
+Equity Schemes - Value Fund,Value Fund,Equity
+Exchange Traded Funds (ETFs) - Debt ETF,Debt ETF,Other
+Exchange Traded Funds (ETFs) - ETFs investing overseas,ETFs investing overseas,Other
+Exchange Traded Funds (ETFs) - Equity ETF,Equity ETF,Other
+Exchange Traded Funds (ETFs) - Gold ETF,Gold ETF,Other
+Exchange Traded Funds (ETFs) - Hybrid ETF,Hybrid ETF,Other
+Exchange Traded Funds (ETFs) - Other ETF,Other ETFs,Other
+Exchange Traded Funds (ETFs) - Silver ETF,Silver ETF,Other
+Floating Rate,Floater Fund,Debt
+Fund of Funds - Domestic,FoF Domestic,Other
+Fund of Funds - Overseas,FoF Overseas,Other
+Fund of Funds Scheme (Domestic) - Fund of Funds Scheme (Domestic),FoF Domestic,Other
+GOLD ETFs,Gold ETF,Other
+Gilt,Gilt Fund,Debt
+Growth,Legacy - Growth,Other
+Growth/Equity Oriented Schemes - ELSS,ELSS,Equity
+Hybrid Scheme - Aggressive Hybrid Fund,Aggressive Hybrid Fund,Hybrid
+Hybrid Scheme - Arbitrage Fund,Arbitrage Fund,Hybrid
+Hybrid Scheme - Balanced Hybrid Fund,Balanced Hybrid Fund,Hybrid
+Hybrid Scheme - Conservative Hybrid Fund,Conservative Hybrid Fund,Hybrid
+Hybrid Scheme - Dynamic Asset Allocation or Balanced Advantage,Balanced Advantage / Dynamic Asset Allocation,Hybrid
+Hybrid Scheme - Equity Savings,Equity Savings Fund,Hybrid
+Hybrid Scheme - Multi Asset Allocation,Multi Asset Allocation Fund,Hybrid
+Hybrid Schemes - Aggressive Hybrid Fund,Aggressive Hybrid Fund,Hybrid
+Hybrid Schemes - Arbitrage Fund,Arbitrage Fund,Hybrid
+Hybrid Schemes - Balanced Advantage Fund/ Dynamic Asset Allocation,Balanced Advantage / Dynamic Asset Allocation,Hybrid
+Hybrid Schemes - Balanced Hybrid Fund,Balanced Hybrid Fund,Hybrid
+Hybrid Schemes - Conservative Hybrid Fund,Conservative Hybrid Fund,Hybrid
+Hybrid Schemes - Equity Savings Fund,Equity Savings Fund,Hybrid
+Hybrid Schemes - Multi Asset Allocation Fund,Multi Asset Allocation Fund,Hybrid
+Income,Legacy - Income,Debt
+Income/Debt Oriented Schemes - 10-year Constant Maturity Gilt Fund,10-year Constant Maturity Gilt Fund,Debt
+Income/Debt Oriented Schemes - Banking and PSU Debt Fund,Banking and PSU Fund,Debt
+Income/Debt Oriented Schemes - Corporate Bond Fund,Corporate Bond Fund,Debt
+Income/Debt Oriented Schemes - Credit Risk Fund,Credit Risk Fund,Debt
+Income/Debt Oriented Schemes - Dynamic Term Fund,Legacy - Dynamic Term Fund,Debt
+Income/Debt Oriented Schemes - Fixed Term Plan,Fixed Term Plan,Debt
+Income/Debt Oriented Schemes - Floating Interest Rates Fund,Floater Fund,Debt
+Income/Debt Oriented Schemes - Gilt Fund,Gilt Fund,Debt
+Income/Debt Oriented Schemes - Liquid Fund,Liquid Fund,Debt
+Income/Debt Oriented Schemes - Long Term Fund,Legacy - Long Term Fund,Debt
+Income/Debt Oriented Schemes - Medium Term Fund,Legacy - Medium Term Fund,Debt
+Income/Debt Oriented Schemes - Medium to Long Term Fund,Legacy - Medium to Long Term Fund,Debt
+Income/Debt Oriented Schemes - Money Market Fund,Money Market Fund,Debt
+Income/Debt Oriented Schemes - Other Debt Scheme,Legacy - Other Debt Scheme,Debt
+Income/Debt Oriented Schemes - Overnight Fund,Overnight Fund,Debt
+Income/Debt Oriented Schemes - Sectoral Fund,Sectoral/Thematic Fund,Equity
+Income/Debt Oriented Schemes - Short Term Fund,Legacy - Short Term Fund,Debt
+Income/Debt Oriented Schemes - Ultra Short Term Fund,Legacy - Ultra Short Term Fund,Debt
+Income/Debt Oriented Schemes - Ultra Short to Short Term Fund,Legacy - Ultra Short to Short Term Fund,Debt
+Index Funds - Debt Funds,Legacy - Debt Funds,Other
+Index Funds - Equity Funds,Legacy - Equity Funds,Other
+Index Funds - Hybrid Fund,Hybrid Fund,Other
+Life Cycle Funds - Life Cycle Fund with Maturity of 10 Years,Life Cycle Fund with Maturity of 10 Years,Other
+Life Cycle Funds - Life Cycle Fund with Maturity of 15 Years,Life Cycle Fund with Maturity of 15 Years,Other
+Life Cycle Funds - Life Cycle Fund with Maturity of 25 Years,Life Cycle Fund with Maturity of 25 Years,Other
+Life Cycle Funds - Life Cycle Fund with Maturity of 30 Years,Life Cycle Fund with Maturity of 30 Years,Other
+Life Cycle Funds - Life Cycle Fund with Maturity of 5 Years,Life Cycle Fund with Maturity of 5 Years,Other
+Liquid,Liquid Fund,Debt
+Money Market,Money Market Fund,Debt
+Other ETFs,Other ETFs,Other
+Other Scheme - FoF Domestic,FoF Domestic,Other
+Other Scheme - FoF Overseas,FoF Overseas,Other
+Other Scheme - Gold ETF,Gold ETF,Other
+Other Scheme - Index Funds,Index Funds,Other
+Other Scheme - Other  ETFs,Other ETFs,Other
+Overseas Fund of Funds - Fund of Funds investing overseas,FoF Overseas,Other
+Solution Oriented Scheme - Children’s Fund,Children's Fund,Solution Oriented
+Solution Oriented Scheme - Retirement Fund,Retirement Fund,Solution Oriented
+Solution Oriented Schemes ** - Retirement Fund,Retirement Fund,Solution Oriented

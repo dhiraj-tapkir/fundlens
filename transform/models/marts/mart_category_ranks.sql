@@ -2,7 +2,7 @@
 
 with direct_growth as (
     select scheme_code, category
-    from {{ ref('dim_scheme') }}
+    from {{ ref('int_scheme') }}
     where plan_type = 'direct' and option_type = 'growth'
 ),
 

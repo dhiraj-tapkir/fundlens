@@ -1,0 +1,10 @@
+version: 2
+
+seeds:
+  - name: category_map
+    description: "Maps every AMFI category label to one clean SEBI category and asset class. Drafted by scripts/build_category_map.py, reviewed by hand."
+    config:
+      column_types: {raw_category: varchar, category: varchar, asset_class: varchar}
+    columns:
+      - name: raw_category
+        data_tests: [unique, not_null]
