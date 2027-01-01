@@ -21,6 +21,35 @@ _Based on 31.8 million NAV rows from January 2013 to December 2026, and 1,574 pa
 
 _Restated 1 January 2027: AMFI uses several labels for one category (pre-2018 names, "Scheme" vs "Schemes"), which had split 26 categories. A reviewed mapping (112 labels to 67 SEBI categories) now groups them. The costliest category was previously reported as sectoral funds at 1.57%, a partial group; Sectoral/Thematic as a whole is 1.35% across 233 pairs. The overall median did not change._
 
+## Skill or luck? Quartile persistence
+
+Every Direct growth fund is ranked within its category each calendar year (2014 to 2025, categories with at least 8 funds, 7,743 year-to-year transitions). Rows are this year's quartile, columns next year's (% of row):
+
+| This year | Next Q1 | Q2 | Q3 | Q4 |
+|---|---|---|---|---|
+| **Q1 (top)** | **35.2** | 26.1 | 19.3 | 19.3 |
+| Q2 | 27.6 | 29.8 | 26.1 | 16.5 |
+| Q3 | 20.4 | 27.6 | 29.7 | 22.4 |
+| **Q4 (bottom)** | 20.5 | 18.7 | 24.1 | **36.6** |
+
+- Pure luck would put 25% in every cell. A chi-square test gives **397.4 (9 degrees of freedom)**, far above the 27.88 needed for p < 0.001, so rankings do persist.
+- But **65% of top-quartile funds leave the top quartile the next year**, and nearly 1 in 5 drop to the bottom.
+- Persistence is not proof of manager skill: shared investment style within a category, and persistently high costs at the bottom, can produce the same pattern.
+
+Built with `RANK`, `PERCENT_RANK`, `NTILE(4)` and `LEAD` in `mart_category_ranks` and `mart_rank_persistence`.
+
+_Restated on 28 Dec 2026: rankings now use split-adjusted NAVs (see Engineering highlights), which moved the diagonal from 36.1 and 36.4 to 36.4 and 36.7, and the chi-square from 382.1 to 394.7._
+
+## Risk metrics
+
+`mart_rolling_risk` tracks every Direct growth plan daily with SQL window frames:
+
+- **1-year rolling return**, using a `RANGE` frame over the last 365 days, so weekends and holidays are handled correctly.
+- **Annualised volatility**, using a `ROWS` frame over the last 252 trading days (multiplied by the square root of 252).
+- **Drawdown**, using a running maximum from the first NAV.
+
+**Validated against history:** the UTI Nifty 50 Index Fund's worst drawdown comes out as **-38.4% on 23 March 2020**, the exact COVID market bottom. A singular dbt test checks that every drawdown stays between 0 and -100%.
+
 ## How it works
 
 ```
@@ -52,6 +81,35 @@ Grafana Cloud dashboards   |   GitHub Actions: weekday refresh with a cached war
 - **Incremental and memory-safe.** A narrow fact table plus a scheme dimension (star schema) with incremental dbt models: the daily refresh reads only new loads, about 12 seconds instead of over 2 minutes.
 - **Least privilege.** Grafana reads through a SELECT-only Postgres role on a small serving schema.
 
+## Live dashboard
+
+![FundLens Market Pulse dashboard in Grafana](docs/images/grafana-market-pulse.png)
+
+Grafana Cloud reads small serving tables in Neon Postgres through a read-only role. They are refreshed every weekday night and swapped in one transaction, so the dashboard never sees a half-updated set. The dashboards themselves are code (`grafana/deploy_dashboards.py`) and redeploy automatically when they change.
+
+## Automation: fundlens-bot
+
+FundLens runs itself. A GitHub App, **fundlens-bot**, and a set of workflows handle the routine work:
+
+| Job | How it works |
+|---|---|
+| Nightly refresh | Loads the latest AMFI NAVs, builds and tests dbt incrementally from a cached warehouse, publishes the serving tables and logs the run |
+| Failure alerts | One issue per outage, a comment on each repeat failure, closed automatically on recovery |
+| Pull request checks | Required before merge: parser tests, an end-to-end smoke test (dlt and dbt on a real AMFI sample, no secrets) and `dbt parse`. The bot posts one result comment per PR |
+| Dependency updates | Dependabot proposes grouped updates weekly. Minor and patch updates merge themselves only after the required checks pass; major versions wait for review |
+| Releases | release-please writes the changelog from Conventional Commits and tags each release |
+| Weekly digest | Every Monday: pipeline runs, rows loaded, PRs merged, failed runs, open incidents |
+| ChatOps | `/backfill YYYY-MM-DD YYYY-MM-DD` on an issue reloads a date range (maintainers only, validated, at most 31 days) |
+
+| | |
+|---|---|
+| ![Bot comment with check results on a pull request](docs/images/bot-pr-checks-comment.png) | ![Dependabot update merged automatically after the checks passed](docs/images/bot-dependabot-automerge.png) |
+| The bot's check result on every pull request | A Dependabot update that merged itself once the checks passed |
+| ![Release notes written by release-please](docs/images/release-v0.3.0.png) | ![Weekly digest issue posted by the bot](docs/images/bot-weekly-digest.png) |
+| Release notes generated from commit messages | The Monday digest |
+
+Security: the app is installed on this repository only, secrets live in GitHub's encrypted store, the database password is kept out of connection strings so errors cannot print it, and Grafana uses a read-only role.
+
 ## Run it
 
 ```bash
@@ -62,16 +120,6 @@ uv run --env-file .env dbt build --project-dir transform --profiles-dir transfor
 uv run pytest
 ```
 
-## Risk metrics
-
-`mart_rolling_risk` tracks every Direct growth plan daily with SQL window frames:
-
-- **1-year rolling return**, using a `RANGE` frame over the last 365 days, so weekends and holidays are handled correctly.
-- **Annualised volatility**, using a `ROWS` frame over the last 252 trading days (multiplied by the square root of 252).
-- **Drawdown**, using a running maximum from the first NAV.
-
-**Validated against history:** the UTI Nifty 50 Index Fund's worst drawdown comes out as **-38.4% on 23 March 2020**, the exact COVID market bottom. A singular dbt test checks that every drawdown stays between 0 and -100%.
-
 ## Roadmap
 
 - Year-by-year cost gap, to show the effect of SEBI's expense ratio reforms
@@ -79,22 +127,3 @@ uv run pytest
 - Lake data in free cloud storage plus a daily GitHub Actions refresh
 - Grafana dashboards for pipeline health and market pulse
 - An interactive web app (React, D3, DuckDB-WASM)
-
-## Skill or luck? Quartile persistence
-
-Every Direct growth fund is ranked within its category each calendar year (2014 to 2025, categories with at least 8 funds, 7,743 year-to-year transitions). Rows are this year's quartile, columns next year's (% of row):
-
-| This year | Next Q1 | Q2 | Q3 | Q4 |
-|---|---|---|---|---|
-| **Q1 (top)** | **35.2** | 26.1 | 19.3 | 19.3 |
-| Q2 | 27.6 | 29.8 | 26.1 | 16.5 |
-| Q3 | 20.4 | 27.6 | 29.7 | 22.4 |
-| **Q4 (bottom)** | 20.5 | 18.7 | 24.1 | **36.6** |
-
-- Pure luck would put 25% in every cell. A chi-square test gives **397.4 (9 degrees of freedom)**, far above the 27.88 needed for p < 0.001, so rankings do persist.
-- But **65% of top-quartile funds leave the top quartile the next year**, and nearly 1 in 5 drop to the bottom.
-- Persistence is not proof of manager skill: shared investment style within a category, and persistently high costs at the bottom, can produce the same pattern.
-
-Built with `RANK`, `PERCENT_RANK`, `NTILE(4)` and `LEAD` in `mart_category_ranks` and `mart_rank_persistence`.
-
-_Restated on 28 Dec 2026: rankings now use split-adjusted NAVs (see Engineering highlights), which moved the diagonal from 36.1 and 36.4 to 36.4 and 36.7, and the chi-square from 382.1 to 394.7._
